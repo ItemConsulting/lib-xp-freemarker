@@ -1,16 +1,13 @@
 name: Publish
 on:
-  workflow_run:
-    workflows: [CI]
-    branches: [main]
-    types: [completed]
+  # Called by CI once it has built a push to main or next (the prerelease branch, in changesets
+  # pre mode)
+  workflow_call:
 
   # Manual escape hatch: re-publish the jar for whatever version main is on,
   # without going near npm. Use it when the Gradle step below failed after the
   # npm release already went out, since a plain re-run finds nothing to publish.
   workflow_dispatch:
-
-concurrency: ${{ github.workflow }}-${{ github.ref }}
 
 permissions:
   contents: write # push the version bump commit and the v<version> tag, create the release
@@ -19,14 +16,12 @@ permissions:
 
 jobs:
   publish:
-    # The `branches` filter above matches the head branch of the CI run, so a pull request opened
-    # from a fork's own `main` would pass it — and workflow_run always runs here, in this
-    # repository, with the secrets. Requiring the CI run to have come from a push closes that,
-    # since a fork cannot push to this repository.
-    if: >-
-      ${{ github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.event == 'push' &&
-      github.event.workflow_run.conclusion == 'success') }}
+    # When called by CI, github.event_name is CI's event, which is always a push there (see the
+    # publish job in main.yml), and a fork cannot push to this repository.
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    # One publish per branch at a time. CI's own concurrency already queues pushes to a branch,
+    # this also covers a manual run.
+    concurrency: publish-${{ github.ref }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -46,7 +41,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 25
+          java-version-file: .java-version
 
       - uses: gradle/actions/setup-gradle@v6
 
@@ -61,8 +56,9 @@ jobs:
       # granted by `id-token: write` for a short-lived one, so there is no
       # NODE_AUTH_TOKEN and no .npmrc here. On that path npm attaches build
       # provenance by itself, so NPM_CONFIG_PROVENANCE is not needed either.
-      # The trusted publisher on npmjs.com pins this workflow by filename, so
-      # renaming publish.yml stops publishing until that is updated to match.
+      # The trusted publisher on npmjs.com pins the workflow by filename. CI calls
+      # this one, so the OIDC token names CI's main.yml as its workflow, and that
+      # is the filename npmjs.com has to be set to.
       - name: Create Release Pull Request or Publish
         id: changesets
         if: github.event_name != 'workflow_dispatch'
