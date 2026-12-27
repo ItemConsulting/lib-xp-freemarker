@@ -17,7 +17,39 @@ declare class FreemarkerService {
   getConfiguration(): Configuration;
 }
 
+/**
+ * A `ResourceKey` of a template that carries the type of the model the template expects. It is a plain `ResourceKey`
+ * at runtime: the model is only there for TypeScript, so that `render()` can check the model against the view.
+ *
+ * @example
+ * const view: TypedResourceKey<{ title: string }> = resolve("article.ftl");
+ *
+ * render(view, { title: "Hello" });
+ */
+export interface TypedResourceKey<Model extends object> extends ResourceKey {
+  /**
+   * Never set. It only holds the type of the model. The name is a plain string, and not a unique symbol, so that two
+   * copies of these types in one project (a linked package, or two versions) still agree on it.
+   */
+  readonly __model?: Model;
+}
+
 const service = __.newBean<FreemarkerService>("no.item.freemarker.FreemarkerScriptBean");
+
+/**
+ * Renders a FreeMarker template with the provided model and configuration.
+ *
+ * A `TypedResourceKey` carries the type of the model that its template expects, and the model is checked against it.
+ * For a plain `ResourceKey` or a URL the type of the model can be given as the type argument.
+ *
+ * This overload is the first one on purpose: while the model is still incomplete no overload matches, and TypeScript
+ * then takes the first one that has room for the arguments to suggest the fields of the model.
+ *
+ * @param view A ResourceKey pointing to the template file or a URL that the template loader can resolve
+ * @param model The data model to be used in the template
+ * @returns The rendered template as a string
+ */
+export function render<Model extends object>(view: TypedResourceKey<Model> | string, model: NoInfer<Model>): string;
 
 /**
  * Renders a FreeMarker template string with the provided model and configuration.
@@ -28,15 +60,6 @@ const service = __.newBean<FreemarkerService>("no.item.freemarker.FreemarkerScri
  * @returns The rendered template as a string
  */
 export function render<Model extends object>(view: string, model: Model, name: string): string;
-
-/**
- * Renders a FreeMarker template with the provided model and configuration.
- *
- * @param view A ResourceKey pointing to the template file or a URL that the template loader can resolve
- * @param model The data model to be used in the template
- * @returns The rendered template as a string
- */
-export function render<Model extends object>(view: ResourceKey | string, model: Model): string;
 
 /**
  * Renders a FreeMarker template with the provided model and configuration.
