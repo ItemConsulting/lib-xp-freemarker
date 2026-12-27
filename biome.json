@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/build", "!**/dist", "!**/*.css", "!**/*.svg"]
+    "includes": ["**", "!.changeset/*.md", "!CHANGELOG.md", "!**/build", "!**/dist", "!**/*.css", "!**/*.svg"]
   },
   "formatter": {
     "enabled": true,

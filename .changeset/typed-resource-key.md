@@ -1,6 +1,6 @@
 ---
-
-## "@item-enonic-types/lib-freemarker": minor
+"@item-enonic-types/lib-freemarker": minor
+---
 
 Add `TypedResourceKey<Model>`, a `ResourceKey` that carries the type of the model its template expects.
 
