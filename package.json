@@ -20,14 +20,14 @@
     "node": ">=24.18.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.5.12",
-    "@changesets/cli": "^3.0.2",
-    "@enonic-types/global": "^8.0.4",
-    "@swc/core": "^1.16.1",
+    "@biomejs/biome": "^2.6.12",
+    "@changesets/cli": "^3.2.0",
+    "@enonic-types/global": "^8.1.4",
+    "@swc/core": "^1.16.32",
     "@types/node": "^26.0.0",
-    "concurrently": "^10.0.5",
-    "tsdown": "^0.23.0",
-    "typescript": "^7.0.2"
+    "concurrently": "^10.1.0",
+    "tsdown": "^0.23.13",
+    "typescript": "^7.1.2"
   },
   "dependencies": {
     "@enonic-types/core": "*"

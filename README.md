@@ -38,12 +38,13 @@ dependencies {
 
 ### TypeScript
 
-To update the version of *enonic-types* in *package.json* using npm, run the following command:
+To update the version of _enonic-types_ in _package.json_ using npm, run the following command:
+
 ```bash
 npm i -D @item-enonic-types/lib-freemarker
 ```
 
-You can add the following changes to your *tsconfig.json* to get TypeScript-support.
+You can add the following changes to your _tsconfig.json_ to get TypeScript-support.
 
 ```diff
 {
@@ -90,7 +91,6 @@ template_exception_handler=html_debug
 > **Do not** use the `html_debug` exception handler in production!
 > It should only be used for development as it shows technical information about your system.
 
-
 ## Usage
 
 ### Render from template files
@@ -106,7 +106,7 @@ import type { Response } from "@enonic-types/core";
 type FreeMarkerParams = {
   title: string;
   text: string | undefined;
-}
+};
 
 const view = resolve("article.ftl");
 
@@ -121,13 +121,12 @@ export function get(): Response {
   return {
     body: render<FreeMarkerParams>(view, model),
   };
-};
+}
 ```
 
 ### Render from inline strings
 
 Alternatively you can use a `string` as the template.
-
 
 ```typescript
 import { render } from "/lib/freemarker";
@@ -138,7 +137,7 @@ type FreeMarkerParams = {
   title: string;
   text: string | undefined;
   year: string;
-}
+};
 
 // The FreeMarker template as a string. Notice how the $ needs to be escaped.
 const view = `
@@ -160,13 +159,13 @@ export function get(): Response {
   const model: FreeMarkerParams = {
     title: content.data.title,
     text: content.data.text,
-    year: "2025"
+    year: "2025",
   };
 
   return {
     body: render<FreeMarkerParams>(view, model, virtualTemplateName),
   };
-};
+}
 ```
 
 ### The `portal` object
@@ -174,8 +173,8 @@ export function get(): Response {
 The following utility functions are made available in the
 [portal object](https://repo.itemtest.no/javadoc/snapshots/no/item/lib-xp-freemarker/3.0.0-SNAPSHOT/raw/no/item/freemarker/FreemarkerPortalObject.html):
 
- - `portal.localize()`
- - `portal.processHtml()`
+- `portal.localize()`
+- `portal.processHtml()`
 
 The portal-functions can be used within interpolations (`${}`). Example:
 
@@ -217,7 +216,7 @@ you can use the `portal.component` directive like this:
 This library will use the first `locale` it finds, checking in the following order:
 
 | Order | Source of `locale`                                                                          | Use case              |
-|------:|---------------------------------------------------------------------------------------------|-----------------------|
+| ----: | ------------------------------------------------------------------------------------------- | --------------------- |
 |     1 | The `language` field of the current content                                                 | Normal content        |
 |     2 | The `language` field of the current site                                                    | E.g. the error page   |
 |     3 | The end users `"Accept-Language"` that matches a supported language in the _i18n_ directory | E.g. an admin tool    |
@@ -282,13 +281,12 @@ Releases are driven by [Changesets](https://github.com/changesets/changesets) an
    npx changeset
    ```
 
-2. When that lands on `main`, the *Publish* workflow opens (or updates) a **Version Packages** pull
-   request. It bumps the version in *package.json*, *package-lock.json* and *gradle.properties* (through
-   *.changeset/gradle-version.mjs*, which gives the jar the same version, prereleases such as `5.0.0-beta.0`
-   included), and folds the changesets into *CHANGELOG.md*.
+2. When that lands on `main`, the _Publish_ workflow opens (or updates) a **Version Packages** pull
+   request. It bumps the version in _package.json_, _package-lock.json_ and _gradle.properties_ (through
+   _.changeset/gradle-version.mjs_, which gives the jar the same version, prereleases such as `5.0.0-beta.0`
+   included), and folds the changesets into _CHANGELOG.md_.
 
 3. Merging that pull request makes the same workflow do the release:
-
    - publish the type definitions to npm as `@item-enonic-types/lib-freemarker`, with
      [build provenance](https://docs.npmjs.com/generating-provenance-statements) attached
      automatically
@@ -299,7 +297,7 @@ Releases are driven by [Changesets](https://github.com/changesets/changesets) an
 
 npm is published with [trusted publishing](https://docs.npmjs.com/trusted-publishers): no token is
 stored anywhere, the npm CLI trades the workflow's OIDC token for a short-lived one. It is
-configured on npmjs.com under the package's *Settings > Trusted publisher*, pointing at
+configured on npmjs.com under the package's _Settings > Trusted publisher_, pointing at
 organization `ItemConsulting`, repository `lib-xp-freemarker` and workflow `publish.yml`. All three
 are case-sensitive, and renaming the workflow file breaks publishing until it is updated there.
 
@@ -309,7 +307,7 @@ The Maven repository still uses credentials, so the repository needs two secrets
 ### Releasing by hand
 
 Only needed if the automated release fails. The Maven publish reads its credentials from
-`itemtestRepositoryUsername` / `itemtestRepositoryPassword` in *~/.gradle/gradle.properties*.
+`itemtestRepositoryUsername` / `itemtestRepositoryPassword` in _~/.gradle/gradle.properties_.
 
 ```bash
 ./gradlew publishAllPublicationsToItemtestRepositoryRepository
